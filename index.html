@@ -7,28 +7,51 @@
 <meta name="description" content="Enlaces de Linus Lozada">
 <style>
 * { box-sizing: border-box; }
-body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: #0f172a; color: #f1f5f9; min-height: 100vh; display: flex; justify-content: center; }
-.wrap { width: 100%; max-width: 480px; padding: 48px 20px 32px; text-align: center; }
-.avatar { width: 96px; height: 96px; border-radius: 50%; background: #2563eb; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 2.2rem; font-weight: 800; margin: 0 auto 16px; }
-h1 { font-size: 1.6rem; margin: 0 0 6px; }
-.handle { color: #94a3b8; margin: 0 0 28px; }
-a.btn { display: block; background: #1e293b; border: 1px solid #334155; color: #f1f5f9; text-decoration: none; padding: 15px 18px; border-radius: 14px; margin: 12px 0; font-weight: 600; font-size: 1rem; }
-a.btn:hover, a.btn:focus { background: #2563eb; border-color: #2563eb; }
-a.btn small { display: block; font-weight: 400; color: #94a3b8; font-size: .85rem; margin-top: 2px; }
-a.btn:hover small { color: #dbeafe; }
+html, body { margin: 0; padding: 0; }
+body { font-family: "Courier New", ui-monospace, monospace; background: #000; color: #00ff41; min-height: 100vh; overflow-x: hidden; }
+#matrix { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; opacity: .55; }
+.wrap { position: relative; z-index: 1; width: 100%; max-width: 480px; margin: 0 auto; padding: 48px 20px 32px; text-align: center; }
+.avatar { width: 96px; height: 96px; border-radius: 50%; background: #000; color: #00ff41; border: 2px solid #00ff41; box-shadow: 0 0 24px rgba(0,255,65,.45); display: flex; align-items: center; justify-content: center; font-size: 2.2rem; font-weight: 800; margin: 0 auto 16px; text-shadow: 0 0 12px #00ff41; }
+h1 { font-size: 1.6rem; margin: 0 0 28px; text-shadow: 0 0 12px rgba(0,255,65,.7); letter-spacing: 1px; }
+a.btn { display: block; background: rgba(0,0,0,.78); border: 1px solid #00ff41; color: #00ff41; text-decoration: none; padding: 15px 18px; border-radius: 8px; margin: 12px 0; font-weight: 700; font-size: 1rem; box-shadow: 0 0 12px rgba(0,255,65,.18); }
+a.btn:hover, a.btn:focus { background: #00ff41; color: #000; box-shadow: 0 0 22px rgba(0,255,65,.6); }
+a.btn small { display: block; font-weight: 400; opacity: .8; font-size: .85rem; margin-top: 2px; }
 </style>
 </head>
 <body>
+<canvas id="matrix"></canvas>
 <main class="wrap">
 <div class="avatar">LL</div>
 <h1>Linus Lozada</h1>
-<p class="handle">@linuslozada</p>
 
 <a class="btn" href="https://www.instagram.com/linuslzd">Instagram<small>@linuslzd</small></a>
-<a class="btn" href="mailto:contact@linus.dpdns.org">✉️ Email<small>contact@linus.dpdns.org</small></a>
+<a class="btn" href="mailto:contact@linus.dpdns.org">Email<small>contact@linus.dpdns.org</small></a>
 <a class="btn" href="https://github.com/linuslozada">GitHub<small>@linuslozada</small></a>
 <a class="btn" href="https://discord.com/users/linxs010">Discord<small>linxs010</small></a>
 <a class="btn" href="https://linuslozada.is-a.dev">Mi web<small>linuslozada.is-a.dev</small></a>
 </main>
+<script>
+const canvas = document.getElementById('matrix');
+const ctx = canvas.getContext('2d');
+function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+resize(); window.addEventListener('resize', resize);
+const chars = '01';
+const fontSize = 16;
+let columns = Math.floor(canvas.width / fontSize);
+let drops = Array(columns).fill(0);
+function draw() {
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.08)';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#00ff41';
+  ctx.font = fontSize + 'px monospace';
+  for (let i = 0; i < drops.length; i++) {
+    const text = chars[Math.floor(Math.random() * chars.length)];
+    ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+    if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+    drops[i]++;
+  }
+}
+setInterval(draw, 50);
+</script>
 </body>
 </html>
