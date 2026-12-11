@@ -65,6 +65,13 @@ footer { text-align: center; color: #6b7280; font-size: .9rem; }
 <div id="swatch" style="height:64px;border-radius:12px;background:#22c55e;transition:background .3s"></div>
 </section>
 
+
+<section>
+<h2>Minijuego: Corre Multitud</h2>
+<p>Corre, recoge puertas para sumar gente, esquiva o dispara a la multitud enemiga. Flechas arriba/abajo o toca arriba/abajo para cambiar de carril. ¡Si tu multitud llega a cero, pierdes!</p>
+<canvas id="game" width="640" height="360" style="width:100%;border-radius:12px;background:#0a1f14;display:block"></canvas>
+<p style="margin-top:10px"><button id="startBtn" type="button" style="padding:10px 18px;border-radius:999px;border:0;background:#22c55e;color:#052e16;font-weight:700;cursor:pointer">Jugar</button> <span id="gameStatus">Multitud: 5 · Arcos: 1 · Distancia: 0 m</span></p>
+</section>
 <section>
 <h2>Stack</h2>
 <p>Python · JavaScript · Node.js · HTML · CSS · Git · GitHub Pages · Termux · PowerShell</p>
@@ -102,5 +109,52 @@ document.getElementById('btn').addEventListener('click', function() {
   document.getElementById('swatch').style.background = color;
 });
 </script>
+
+<script>
+(function(){
+const c=document.getElementById('game'); if(!c) return; const x=c.getContext('2d');
+let running=false, lane=1, crowd=5, bows=1, dist=0, score=0, arrows=[], enemies=[], gates=[], items=[], spawnT=0;
+const lanes=[90,180,270];
+function reset(){crowd=5;bows=1;dist=0;score=0;arrows=[];enemies=[];gates=[];items=[];lane=1;running=true;document.getElementById('gameStatus').textContent='¡Corre!';}
+function stick(px,py,col){x.fillStyle=col;x.beginPath();x.arc(px,py-14,7,0,7);x.fill();x.strokeStyle=col;x.lineWidth=3;x.beginPath();x.moveTo(px,py-7);x.lineTo(px,py+8);x.moveTo(px,py-2);x.lineTo(px-8,py+4);x.moveTo(px,py-2);x.lineTo(px+8,py+4);x.moveTo(px,py+8);x.lineTo(px-7,py+20);x.moveTo(px,py+8);x.lineTo(px+7,py+20);x.stroke();}
+function draw(){
+ x.clearRect(0,0,640,360); x.fillStyle='#111'; x.fillRect(0,0,640,360);
+ x.strokeStyle='#333'; for(let i=0;i<3;i++){x.beginPath();x.moveTo(0,lanes[i]+30);x.lineTo(640,lanes[i]+30);x.stroke();}
+ gates.forEach(g=>{x.fillStyle=g.good?'#22c55e':'#ef4444';x.fillRect(g.x,lanes[g.lane]-40,54,80);x.fillStyle='#fff';x.font='bold 16px sans-serif';x.fillText(g.label,g.x+6,lanes[g.lane]+5);});
+ items.forEach(it=>{x.fillStyle='#fbbf24';x.font='20px sans-serif';x.fillText('🏹',it.x,lanes[it.lane]+5);});
+ enemies.forEach(e=>{stick(e.x,lanes[e.lane], '#ef4444'); x.fillStyle='#fff'; x.font='12px sans-serif'; x.fillText(e.n, e.x-4, lanes[e.lane]-24);});
+ arrows.forEach(a=>{x.strokeStyle='#fbbf24';x.lineWidth=3;x.beginPath();x.moveTo(a.x,a.y);x.lineTo(a.x+14,a.y);x.stroke();});
+ for(let i=0;i<Math.min(crowd,12);i++){stick(70+(i%4)*18, lanes[lane]+((Math.floor(i/4))*14)-10, '#4ade80');}
+ x.fillStyle='#fff';x.font='bold 16px sans-serif';x.fillText('Multitud: '+crowd+'  Arcos: '+bows+'  '+Math.floor(dist)+' m',12,24);
+ document.getElementById('gameStatus').textContent='Multitud: '+crowd+' · Arcos: '+bows+' · Distancia: '+Math.floor(dist)+' m';
+}
+function step(){
+ if(!running) return; dist+=0.12; spawnT++;
+ if(spawnT%90===0){let r=Math.random(); let lane2=Math.floor(Math.random()*3);
+   if(r<0.4) gates.push({x:640,lane:lane2,good:true,label:Math.random()<0.5?'+5':'x2'});
+   else if(r<0.55) gates.push({x:640,lane:lane2,good:false,label:'-3'});
+   else if(r<0.85) enemies.push({x:640,lane:lane2,n:2+Math.floor(Math.random()*4)});
+   else items.push({x:640,lane:lane2});}
+ if(spawnT%50===0 && enemies.length){for(let k=0;k<bows;k++) arrows.push({x:110+k*8,y:lanes[lane]-5});}
+ gates.forEach(g=>g.x-=3); enemies.forEach(e=>e.x-=2.5); items.forEach(it=>it.x-=3); arrows.forEach(a=>a.x+=7);
+ gates=gates.filter(g=>{if(g.x<110&&g.x>50&&g.lane===lane){if(g.good){crowd=g.label==='x2'?crowd*2:crowd+5;}else{crowd=Math.max(0,crowd-3);} return false;} return g.x>-60;});
+ items=items.filter(it=>{if(it.x<110&&it.x>50&&it.lane===lane){bows++;return false;} return it.x>-40;});
+ enemies=enemies.filter(e=>{
+   let hit=false; arrows.forEach(a=>{if(!hit&&Math.abs(a.x-e.x)<16&&Math.abs(a.y-lanes[e.lane])<20){e.n--;a.x=9999;hit=true;}});
+   if(e.n<=0) return false;
+   if(e.x<110&&e.x>50&&e.lane===lane){let fight=Math.min(crowd,e.n); crowd-=fight; e.n-=fight; if(e.n<=0) return false;}
+   return e.x>-40;});
+ arrows=arrows.filter(a=>a.x<660);
+ if(crowd<=0){running=false;document.getElementById('gameStatus').textContent='Fin del juego. Llegaste a '+Math.floor(dist)+' m. ¡Pulsa Jugar para intentarlo otra vez!';}
+ if(dist>600){running=false;document.getElementById('gameStatus').textContent='¡Victoria! Llegaste a la meta con '+crowd+' personas.';}
+ draw(); if(running) requestAnimationFrame(step); else draw();
+}
+document.getElementById('startBtn').addEventListener('click',()=>{reset();requestAnimationFrame(step);});
+window.addEventListener('keydown',e=>{if(e.key==='ArrowUp') lane=Math.max(0,lane-1); if(e.key==='ArrowDown') lane=Math.min(2,lane+1);});
+c.addEventListener('click',e=>{let r=c.getBoundingClientRect(); lane=(e.clientY-r.top)<120?0:(e.clientY-r.top)<240?1:2;});
+draw();
+})();
+</script>
+
 </body>
 </html>
