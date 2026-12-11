@@ -67,10 +67,11 @@ footer { text-align: center; color: #6b7280; font-size: .9rem; }
 
 
 <section>
-<h2>Minijuego: Corre Multitud</h2>
-<p>Corre, recoge puertas para sumar gente, esquiva o dispara a la multitud enemiga. Flechas arriba/abajo o toca arriba/abajo para cambiar de carril. ¡Si tu multitud llega a cero, pierdes!</p>
-<canvas id="game" width="640" height="360" style="width:100%;border-radius:12px;background:#0a1f14;display:block"></canvas>
-<p style="margin-top:10px"><button id="startBtn" type="button" style="padding:10px 18px;border-radius:999px;border:0;background:#22c55e;color:#052e16;font-weight:700;cursor:pointer">Jugar</button> <span id="gameStatus">Multitud: 5 · Arcos: 1 · Distancia: 0 m</span></p>
+<h2>Minijuego: Corre Alto</h2>
+<p>Arrastra con el dedo para moverte suave de lado a lado y elige la puerta buena. Taller te hace más alto, Thicker más ancho. ¡Llega a la meta!</p>
+<canvas id="game" width="640" height="400" style="width:100%;border-radius:12px;background:#38bdf8;display:block;touch-action:none"></canvas>
+<p style="margin-top:10px"><button id="startBtn" type="button" style="padding:10px 18px;border-radius:999px;border:0;background:#22c55e;color:#052e16;font-weight:700;cursor:pointer">Jugar</button> <span id="gameStatus">Altura: 100 · Grosor: 100 · Monedas: 0</span></p>
+<p style="color:#9ca3af;font-size:.9rem">Móvil: arrastra el dedo sobre el juego. PC: mueve el ratón o usa ← →.</p>
 </section>
 <section>
 <h2>Stack</h2>
@@ -113,45 +114,75 @@ document.getElementById('btn').addEventListener('click', function() {
 <script>
 (function(){
 const c=document.getElementById('game'); if(!c) return; const x=c.getContext('2d');
-let running=false, lane=1, crowd=5, bows=1, dist=0, score=0, arrows=[], enemies=[], gates=[], items=[], spawnT=0;
-const lanes=[90,180,270];
-function reset(){crowd=5;bows=1;dist=0;score=0;arrows=[];enemies=[];gates=[];items=[];lane=1;running=true;document.getElementById('gameStatus').textContent='¡Corre!';}
-function stick(px,py,col){x.fillStyle=col;x.beginPath();x.arc(px,py-14,7,0,7);x.fill();x.strokeStyle=col;x.lineWidth=3;x.beginPath();x.moveTo(px,py-7);x.lineTo(px,py+8);x.moveTo(px,py-2);x.lineTo(px-8,py+4);x.moveTo(px,py-2);x.lineTo(px+8,py+4);x.moveTo(px,py+8);x.lineTo(px-7,py+20);x.moveTo(px,py+8);x.lineTo(px+7,py+20);x.stroke();}
-function draw(){
- x.clearRect(0,0,640,360); x.fillStyle='#111'; x.fillRect(0,0,640,360);
- x.strokeStyle='#333'; for(let i=0;i<3;i++){x.beginPath();x.moveTo(0,lanes[i]+30);x.lineTo(640,lanes[i]+30);x.stroke();}
- gates.forEach(g=>{x.fillStyle=g.good?'#22c55e':'#ef4444';x.fillRect(g.x,lanes[g.lane]-40,54,80);x.fillStyle='#fff';x.font='bold 16px sans-serif';x.fillText(g.label,g.x+6,lanes[g.lane]+5);});
- items.forEach(it=>{x.fillStyle='#fbbf24';x.font='20px sans-serif';x.fillText('🏹',it.x,lanes[it.lane]+5);});
- enemies.forEach(e=>{stick(e.x,lanes[e.lane], '#ef4444'); x.fillStyle='#fff'; x.font='12px sans-serif'; x.fillText(e.n, e.x-4, lanes[e.lane]-24);});
- arrows.forEach(a=>{x.strokeStyle='#fbbf24';x.lineWidth=3;x.beginPath();x.moveTo(a.x,a.y);x.lineTo(a.x+14,a.y);x.stroke();});
- for(let i=0;i<Math.min(crowd,12);i++){stick(70+(i%4)*18, lanes[lane]+((Math.floor(i/4))*14)-10, '#4ade80');}
- x.fillStyle='#fff';x.font='bold 16px sans-serif';x.fillText('Multitud: '+crowd+'  Arcos: '+bows+'  '+Math.floor(dist)+' m',12,24);
- document.getElementById('gameStatus').textContent='Multitud: '+crowd+' · Arcos: '+bows+' · Distancia: '+Math.floor(dist)+' m';
+let running=false, px=320, targetX=320, height=100, thick=100, coins=0, dist=0, speed=0, last=0, objs=[], spawnT=0;
+function reset(){height=100;thick=100;coins=0;dist=0;objs=[];px=320;targetX=320;running=true;document.getElementById('gameStatus').textContent='¡Corre!';}
+function proj(z){ // z 0=near, 1=far ; returns scale, y
+  let s=0.25+ (1-z)*0.75; return {s:s, y: 360 - z*260};
 }
-function step(){
- if(!running) return; dist+=0.12; spawnT++;
- if(spawnT%90===0){let r=Math.random(); let lane2=Math.floor(Math.random()*3);
-   if(r<0.4) gates.push({x:640,lane:lane2,good:true,label:Math.random()<0.5?'+5':'x2'});
-   else if(r<0.55) gates.push({x:640,lane:lane2,good:false,label:'-3'});
-   else if(r<0.85) enemies.push({x:640,lane:lane2,n:2+Math.floor(Math.random()*4)});
-   else items.push({x:640,lane:lane2});}
- if(spawnT%50===0 && enemies.length){for(let k=0;k<bows;k++) arrows.push({x:110+k*8,y:lanes[lane]-5});}
- gates.forEach(g=>g.x-=3); enemies.forEach(e=>e.x-=2.5); items.forEach(it=>it.x-=3); arrows.forEach(a=>a.x+=7);
- gates=gates.filter(g=>{if(g.x<110&&g.x>50&&g.lane===lane){if(g.good){crowd=g.label==='x2'?crowd*2:crowd+5;}else{crowd=Math.max(0,crowd-3);} return false;} return g.x>-60;});
- items=items.filter(it=>{if(it.x<110&&it.x>50&&it.lane===lane){bows++;return false;} return it.x>-40;});
- enemies=enemies.filter(e=>{
-   let hit=false; arrows.forEach(a=>{if(!hit&&Math.abs(a.x-e.x)<16&&Math.abs(a.y-lanes[e.lane])<20){e.n--;a.x=9999;hit=true;}});
-   if(e.n<=0) return false;
-   if(e.x<110&&e.x>50&&e.lane===lane){let fight=Math.min(crowd,e.n); crowd-=fight; e.n-=fight; if(e.n<=0) return false;}
-   return e.x>-40;});
- arrows=arrows.filter(a=>a.x<660);
- if(crowd<=0){running=false;document.getElementById('gameStatus').textContent='Fin del juego. Llegaste a '+Math.floor(dist)+' m. ¡Pulsa Jugar para intentarlo otra vez!';}
- if(dist>600){running=false;document.getElementById('gameStatus').textContent='¡Victoria! Llegaste a la meta con '+crowd+' personas.';}
+function draw(){
+ x.clearRect(0,0,640,400);
+ // sky
+ let g=x.createLinearGradient(0,0,0,400); g.addColorStop(0,'#38bdf8'); g.addColorStop(1,'#bae6fd'); x.fillStyle=g; x.fillRect(0,0,640,400);
+ // track perspective
+ x.fillStyle='#e0f2fe'; x.beginPath(); x.moveTo(140,110); x.lineTo(500,110); x.lineTo(640,400); x.lineTo(0,400); x.closePath(); x.fill();
+ x.strokeStyle='rgba(255,255,255,.7)'; x.lineWidth=4;
+ for(let i=0;i<6;i++){let z=((dist*0.02+i)%6)/6; let p=proj(z); x.beginPath(); x.moveTo(320-(320-p.y/400*320)*0.2, p.y); x.lineTo(320+(320-p.y/400*320)*0.2, p.y); x.stroke();}
+ // objects far to near
+ objs.slice().sort((a,b)=>b.z-a.z).forEach(o=>{
+   let p=proj(o.z); let w=180*p.s, h=110*p.s; let cx=320+(o.x-320)*p.s*1.6;
+   if(o.type==='gate'){
+     x.fillStyle=o.good?'#0ea5e9':'#ef4444'; x.globalAlpha=.92; x.fillRect(cx-w/2, p.y-h, w, h); x.globalAlpha=1;
+     x.fillStyle='#fff'; x.font='bold '+Math.max(12,20*p.s)+'px sans-serif'; x.textAlign='center';
+     x.fillText(o.label, cx, p.y-h+24*p.s); x.fillText(o.val, cx, p.y-12*p.s); x.textAlign='left';
+   } else if(o.type==='coin'){
+     x.fillStyle='#fbbf24'; x.beginPath(); x.arc(cx, p.y-20*p.s, 12*p.s, 0, 7); x.fill(); x.fillStyle='#92400e'; x.font='bold 12px sans-serif'; x.fillText('$', cx-3, p.y-16*p.s);
+   } else if(o.type==='enemy'){
+     x.fillStyle='#ef4444'; x.beginPath(); x.arc(cx, p.y-40*p.s, 14*p.s, 0, 7); x.fill(); x.fillRect(cx-10*p.s, p.y-28*p.s, 20*p.s, 34*p.s);
+   }
+ });
+ // player stickman, taller/thicker
+ let hs=height/100, ts=thick/100;
+ let py=370, ph=90*hs, pw=14*ts;
+ x.fillStyle='#f97316'; x.beginPath(); x.arc(px, py-ph, 16*ts, 0, 7); x.fill();
+ x.strokeStyle='#f97316'; x.lineWidth=10*ts; x.lineCap='round';
+ x.beginPath(); x.moveTo(px, py-ph+14); x.lineTo(px, py-30); x.moveTo(px, py-ph+28); x.lineTo(px-18*ts, py-55); x.moveTo(px, py-ph+28); x.lineTo(px+18*ts, py-55); x.moveTo(px, py-30); x.lineTo(px-12*ts, py); x.moveTo(px, py-30); x.lineTo(px+12*ts, py); x.stroke();
+ x.fillStyle='rgba(0,0,0,.18)'; x.beginPath(); x.ellipse(px, 392, 26*ts, 6, 0, 0, 7); x.fill();
+ x.fillStyle='#fff'; x.font='bold 16px sans-serif'; x.fillText('Altura: '+Math.round(height)+'  Grosor: '+Math.round(thick)+'  🪙 '+coins+'  '+Math.floor(dist)+' m', 12, 24);
+ document.getElementById('gameStatus').textContent='Altura: '+Math.round(height)+' · Grosor: '+Math.round(thick)+' · Monedas: '+coins;
+}
+function step(ts){
+ if(!running) return; let dt=Math.min(32, ts-last||16); last=ts; dist+=dt*0.045; spawnT+=dt;
+ px += (targetX-px)*0.18;
+ if(spawnT>750){spawnT=0; let r=Math.random();
+   if(r<0.55){ // pair of gates
+     let leftGood=Math.random()<0.7;
+     objs.push({type:'gate',z:1,x:200,good:leftGood,label:leftGood?'Taller':'Shorter',val:leftGood?'+100':'-25'});
+     objs.push({type:'gate',z:1,x:440,good:!leftGood,label:!leftGood?'Taller':'Shorter',val:!leftGood?'+100':'-25'});
+   } else if(r<0.7){ objs.push({type:'gate',z:1,x:200,good:true,label:'Thicker',val:'+50'}); objs.push({type:'gate',z:1,x:440,good:false,label:'Thinner',val:'-25'});
+   } else if(r<0.85){ objs.push({type:'coin',z:1,x:200+Math.random()*240});
+   } else { objs.push({type:'enemy',z:1,x:200+Math.random()*240}); }
+ }
+ objs.forEach(o=>{o.z-=dt*0.00045;});
+ objs=objs.filter(o=>{
+   if(o.z<=0.02){
+     let cx=320+(o.x-320)*0.25*1.6; // approx near position
+     if(Math.abs(px-o.x)<70){
+       if(o.type==='gate'){ if(o.label==='Taller') height+=100; if(o.label==='Shorter') height=Math.max(40,height-25); if(o.label==='Thicker') thick+=50; if(o.label==='Thinner') thick=Math.max(40,thick-25); }
+       if(o.type==='coin') coins+=10;
+       if(o.type==='enemy'){ height=Math.max(40,height-40); thick=Math.max(40,thick-20); }
+     }
+     return false;
+   } return o.z>-0.1;
+ });
+ if(height<=40){running=false;document.getElementById('gameStatus').textContent='Fin. Te quedaste muy bajo. ¡Inténtalo otra vez!';}
+ if(dist>800){running=false;document.getElementById('gameStatus').textContent='¡Victoria! Llegaste a la meta con altura '+Math.round(height)+' y '+coins+' monedas.';}
  draw(); if(running) requestAnimationFrame(step); else draw();
 }
-document.getElementById('startBtn').addEventListener('click',()=>{reset();requestAnimationFrame(step);});
-window.addEventListener('keydown',e=>{if(e.key==='ArrowUp') lane=Math.max(0,lane-1); if(e.key==='ArrowDown') lane=Math.min(2,lane+1);});
-c.addEventListener('click',e=>{let r=c.getBoundingClientRect(); lane=(e.clientY-r.top)<120?0:(e.clientY-r.top)<240?1:2;});
+document.getElementById('startBtn').addEventListener('click',()=>{reset();last=performance.now();requestAnimationFrame(step);});
+function moveTo(clientX){let r=c.getBoundingClientRect(); targetX=Math.max(60,Math.min(580,(clientX-r.left)/r.width*640));}
+c.addEventListener('pointerdown',e=>{moveTo(e.clientX); c.setPointerCapture(e.pointerId);});
+c.addEventListener('pointermove',e=>{if(e.buttons) moveTo(e.clientX);});
+window.addEventListener('keydown',e=>{if(e.key==='ArrowLeft') targetX=Math.max(60,targetX-40); if(e.key==='ArrowRight') targetX=Math.min(580,targetX+40);});
 draw();
 })();
 </script>
