@@ -1,191 +1,38 @@
 <!doctype html>
-<html lang="es">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Linus Lozada — Desarrollador</title>
-<meta name="description" content="Portfolio de desarrollo de Linus Lozada: sitios estáticos con GitHub Pages, automatización con Python y servidores locales con Node.js.">
-<style>
-* { box-sizing: border-box; }
-html, body { margin: 0; padding: 0; }
-body { background: #050505; color: #e5e7eb; font-family: system-ui, -apple-system, Segoe UI, sans-serif; line-height: 1.6; min-height: 100vh; }
-#matrix { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; opacity: .18; pointer-events: none; }
-main { position: relative; z-index: 1; max-width: 760px; margin: 0 auto; padding: 64px 20px 80px; }
-header { text-align: center; margin-bottom: 48px; }
-.mask { width: 110px; height: 110px; color: #9ca3af; margin: 0 auto 16px; }
-.mask svg { width: 100%; height: 100%; }
-h1 { font-size: 2.2rem; margin: 0; }
-.subtitle { color: #9ca3af; margin: 8px 0 0; }
-section { background: rgba(17, 24, 39, .85); border: 1px solid #1f2937; border-radius: 12px; padding: 24px; margin-bottom: 20px; }
-h2 { margin: 0 0 12px; font-size: 1.25rem; color: #4ade80; }
-ul { margin: 0; padding-left: 20px; }
-li { margin-bottom: 8px; }
-a { color: #4ade80; }
-code { background: #111827; padding: 2px 6px; border-radius: 4px; font-size: .9em; }
-.links { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; margin-top: 8px; }
-footer { text-align: center; color: #6b7280; font-size: .9rem; }
-</style>
-</head>
-<body>
-<canvas id="matrix"></canvas>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linus Lozada — Atlas, automatización y datos</title>
+<meta name="description" content="Portfolio de Linus Lozada y Atlas: panel interactivo de automatización con Python, Playwright y Node.js, con visualización de datos en tiempo real.">
+<style>*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:#070b12;color:#e5e7eb;line-height:1.65}
+header{padding:64px 20px 32px;text-align:center;background:radial-gradient(800px 400px at 50% 0,#14532d66,transparent)}h1{font-size:2.8rem;margin:0}h1 span{color:#4ade80}
+main{max-width:920px;margin:0 auto;padding:20px}section{background:#0d1420;border:1px solid #1e293b;border-radius:16px;padding:26px;margin:22px 0}h2{color:#4ade80;margin:0 0 12px}a{color:#4ade80}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}.card{background:#111827;border:1px solid #1f2937;border-radius:12px;padding:16px}.num{font-size:1.9rem;font-weight:800;color:#fff}
+button{padding:10px 18px;border-radius:999px;border:0;background:#22c55e;color:#052e16;font-weight:700;cursor:pointer}pre{background:#020617;padding:16px;border-radius:12px;overflow:auto;font-size:.85rem}canvas{width:100%;border-radius:12px;background:#020617}footer{text-align:center;color:#64748b;padding:32px}</style></head>
+<body><header><h1>Linus Lozada <span>/ Atlas</span></h1><p>Automatización, datos y operaciones — Python · Playwright · Node.js</p><p><a href="https://github.com/linuslozada">GitHub</a> · <a href="mailto:hello@linus.dpdns.org">Email</a></p></header>
 <main>
-<header>
-<div class="mask" aria-hidden="true">
-<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M50 12 C28 12 16 30 16 52 C16 72 30 88 50 88 C70 88 84 72 84 52 C84 30 72 12 50 12 Z"/><path d="M32 48 C36 44 42 44 45 48"/><path d="M55 48 C58 44 64 44 68 48"/><path d="M38 66 C44 72 56 72 62 66"/><path d="M50 52 L50 62"/><path d="M22 34 C26 24 36 16 50 14"/><path d="M78 34 C74 24 64 16 50 14"/></svg>
-</div>
-<h1>Linus Lozada</h1>
-<p class="subtitle">Desarrollador — Python, JavaScript, Node.js y GitHub Pages</p>
-<div class="links">
-<a href="https://github.com/linuslozada">GitHub</a>
-<a href="https://linuslz.github.io">linuslz.github.io</a>
-<a href="mailto:hello@linus.dpdns.org">Email</a>
-</div>
-</header>
+<section><h2>El proyecto: Atlas</h2><p>Atlas es un panel para seguir procesos automatizados: tareas que se ejecutan solas, datos que entran, errores que se detectan y métricas que se pueden leer de un vistazo. Nació de automatizar trabajo repetitivo en el navegador con Playwright y de servir proyectos web desde un servidor local en Termux con Node.js y PM2. Esta página es la demo pública, hecha con HTML, CSS y JavaScript sin frameworks.</p></section>
+<section><h2>Demo en vivo: panel de operaciones</h2><div class="grid"><div class="card"><div class="num" id="kJobs">0</div>Tareas completadas</div><div class="card"><div class="num" id="kOk">100%</div>Éxito</div><div class="card"><div class="num" id="kTime">0 ms</div>Tiempo medio</div><div class="card"><div class="num" id="kErr">0</div>Errores</div></div>
+<canvas id="chart" width="860" height="260"></canvas><p><button id="run" type="button">Ejecutar simulación</button> <span id="status">Listo.</span></p><pre id="log"></pre></section>
+<section><h2>Arquitectura</h2><ul><li><strong>Captura:</strong> scripts en Python y Playwright que recogen datos de forma programada.</li><li><strong>Proceso:</strong> limpieza, validación y deduplicación antes de guardar nada.</li><li><strong>Servicio:</strong> Node.js con PM2 en Termux, publicado con Cloudflare Tunnel.</li><li><strong>Panel:</strong> visualización en el navegador con Canvas, sin librerías externas.</li></ul>
+<pre># Ejemplo real del enfoque, en Python
+from playwright.sync_api import sync_playwright
 
-<section>
-<h2>Sobre este sitio</h2>
-<p>Sitio personal de desarrollo, construido con HTML, CSS y JavaScript y publicado con GitHub Pages. El fondo es una animación de lluvia Matrix hecha con <code>canvas</code> en JavaScript. El código está en el repositorio <a href="https://github.com/linuslozada/linuslozada.github.io">linuslozada.github.io</a>.</p>
-</section>
-
-<section>
-<h2>Proyectos y herramientas</h2>
-<ul>
-<li><strong>Sitios estáticos con GitHub Pages:</strong> portfolios y páginas personales en HTML y CSS, con dominio personalizado y HTTPS.</li>
-<li><strong>Automatización con Python y Playwright:</strong> scripts para tareas repetitivas del navegador y para organizar búsquedas y registros.</li>
-<li><strong>Servidor local en Termux:</strong> proyectos web con Node.js y PM2 en Android, publicados con Cloudflare Tunnel.</li>
-<li><strong>Scripts en PowerShell:</strong> automatización y configuración en Windows.</li>
-</ul>
-</section>
-
-<section>
-<h2>Mini demo en JavaScript</h2>
-<p>Un ejemplo pequeño hecho con JavaScript en esta misma página: genera un color aleatorio y lo muestra.</p>
-<button id="btn" type="button" style="padding:10px 18px;border-radius:999px;border:0;background:#22c55e;color:#052e16;font-weight:700;cursor:pointer;font-size:1rem">Generar color</button>
-<p id="demo" style="font-family:monospace;font-size:1.15rem">Pulsa el botón para ver un color.</p>
-<div id="swatch" style="height:64px;border-radius:12px;background:#22c55e;transition:background .3s"></div>
-</section>
-
-
-<section>
-<h2>Minijuego: Corre Alto</h2>
-<p>Arrastra con el dedo para moverte suave de lado a lado y elige la puerta buena. Taller te hace más alto, Thicker más ancho. ¡Llega a la meta!</p>
-<canvas id="game" width="640" height="400" style="width:100%;border-radius:12px;background:#38bdf8;display:block;touch-action:none"></canvas>
-<p style="margin-top:10px"><button id="startBtn" type="button" style="padding:10px 18px;border-radius:999px;border:0;background:#22c55e;color:#052e16;font-weight:700;cursor:pointer">Jugar</button> <span id="gameStatus">Altura: 100 · Grosor: 100 · Monedas: 0</span></p>
-<p style="color:#9ca3af;font-size:.9rem">Móvil: arrastra el dedo sobre el juego. PC: mueve el ratón o usa ← →.</p>
-</section>
-<section>
-<h2>Stack</h2>
-<p>Python · JavaScript · Node.js · HTML · CSS · Git · GitHub Pages · Termux · PowerShell</p>
-</section>
-
-<footer>© Linus Lozada — Sitio no comercial.</footer>
-</main>
+def collect(url: str) -> dict:
+    with sync_playwright() as p:
+        page = p.chromium.launch().new_page()
+        page.goto(url, timeout=30_000)
+        return {"title": page.title(), "url": page.url}</pre></section>
+<section><h2>Otros proyectos</h2><div class="grid"><div class="card"><strong>Corre Alto</strong><p>Runner 2.5D táctil en Canvas, 60 fps, con puertas Taller/Thicker y control por arrastre.</p></div><div class="card"><strong>Servidor Termux</strong><p>Proyectos web locales en Android con Node.js, PM2 y túneles seguros.</p></div><div class="card"><strong>Scripts de sistema</strong><p>Automatización en PowerShell para configurar y mantener Windows.</p></div></div></section>
+<section><h2>Stack</h2><p>Python · JavaScript · Node.js · Playwright · HTML · CSS · Git · GitHub Pages · Termux · PowerShell</p></section>
+</main><footer>© Linus Lozada — Proyecto personal, no comercial. Código de esta página en <a href="https://github.com/linuslozada/linuslozada.github.io">GitHub</a>.</footer>
 <script>
-const canvas = document.getElementById('matrix');
-const ctx = canvas.getContext('2d');
-function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
-resize(); window.addEventListener('resize', resize);
-const chars = '01';
-const fontSize = 16;
-let columns = Math.floor(canvas.width / fontSize);
-let drops = Array(columns).fill(0);
-function draw() {
-  ctx.fillStyle = 'rgba(5, 5, 5, 0.12)';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.fillStyle = '#2e7d4f';
-  ctx.font = fontSize + 'px monospace';
-  for (let i = 0; i < drops.length; i++) {
-    const text = chars[Math.floor(Math.random() * chars.length)];
-    ctx.fillText(text, i * fontSize, drops[i] * fontSize);
-    if (drops[i] * fontSize > canvas.height && Math.random() > 0.98) drops[i] = 0;
-    drops[i]++;
-  }
-}
-setInterval(draw, 90);
-document.getElementById('btn').addEventListener('click', function() {
-  var color = '#' + Math.floor(Math.random() * 16777215).toString(16).padStart(6, '0');
-  var demo = document.getElementById('demo');
-  demo.textContent = 'Color: ' + color;
-  demo.style.color = color;
-  document.getElementById('swatch').style.background = color;
-});
-</script>
-
-<script>
-(function(){
-const c=document.getElementById('game'); if(!c) return; const x=c.getContext('2d');
-let running=false, px=320, targetX=320, height=100, thick=100, coins=0, dist=0, speed=0, last=0, objs=[], spawnT=0;
-function reset(){height=100;thick=100;coins=0;dist=0;objs=[];px=320;targetX=320;running=true;document.getElementById('gameStatus').textContent='¡Corre!';}
-function proj(z){ // z 0=near, 1=far ; returns scale, y
-  let s=0.25+ (1-z)*0.75; return {s:s, y: 360 - z*260};
-}
-function draw(){
- x.clearRect(0,0,640,400);
- // sky
- let g=x.createLinearGradient(0,0,0,400); g.addColorStop(0,'#38bdf8'); g.addColorStop(1,'#bae6fd'); x.fillStyle=g; x.fillRect(0,0,640,400);
- // track perspective
- x.fillStyle='#e0f2fe'; x.beginPath(); x.moveTo(140,110); x.lineTo(500,110); x.lineTo(640,400); x.lineTo(0,400); x.closePath(); x.fill();
- x.strokeStyle='rgba(255,255,255,.7)'; x.lineWidth=4;
- for(let i=0;i<6;i++){let z=((dist*0.02+i)%6)/6; let p=proj(z); x.beginPath(); x.moveTo(320-(320-p.y/400*320)*0.2, p.y); x.lineTo(320+(320-p.y/400*320)*0.2, p.y); x.stroke();}
- // objects far to near
- objs.slice().sort((a,b)=>b.z-a.z).forEach(o=>{
-   let p=proj(o.z); let w=180*p.s, h=110*p.s; let cx=320+(o.x-320)*p.s*1.6;
-   if(o.type==='gate'){
-     x.fillStyle=o.good?'#0ea5e9':'#ef4444'; x.globalAlpha=.92; x.fillRect(cx-w/2, p.y-h, w, h); x.globalAlpha=1;
-     x.fillStyle='#fff'; x.font='bold '+Math.max(12,20*p.s)+'px sans-serif'; x.textAlign='center';
-     x.fillText(o.label, cx, p.y-h+24*p.s); x.fillText(o.val, cx, p.y-12*p.s); x.textAlign='left';
-   } else if(o.type==='coin'){
-     x.fillStyle='#fbbf24'; x.beginPath(); x.arc(cx, p.y-20*p.s, 12*p.s, 0, 7); x.fill(); x.fillStyle='#92400e'; x.font='bold 12px sans-serif'; x.fillText('$', cx-3, p.y-16*p.s);
-   } else if(o.type==='enemy'){
-     x.fillStyle='#ef4444'; x.beginPath(); x.arc(cx, p.y-40*p.s, 14*p.s, 0, 7); x.fill(); x.fillRect(cx-10*p.s, p.y-28*p.s, 20*p.s, 34*p.s);
-   }
- });
- // player stickman, taller/thicker
- let hs=height/100, ts=thick/100;
- let py=370, ph=90*hs, pw=14*ts;
- x.fillStyle='#f97316'; x.beginPath(); x.arc(px, py-ph, 16*ts, 0, 7); x.fill();
- x.strokeStyle='#f97316'; x.lineWidth=10*ts; x.lineCap='round';
- x.beginPath(); x.moveTo(px, py-ph+14); x.lineTo(px, py-30); x.moveTo(px, py-ph+28); x.lineTo(px-18*ts, py-55); x.moveTo(px, py-ph+28); x.lineTo(px+18*ts, py-55); x.moveTo(px, py-30); x.lineTo(px-12*ts, py); x.moveTo(px, py-30); x.lineTo(px+12*ts, py); x.stroke();
- x.fillStyle='rgba(0,0,0,.18)'; x.beginPath(); x.ellipse(px, 392, 26*ts, 6, 0, 0, 7); x.fill();
- x.fillStyle='#fff'; x.font='bold 16px sans-serif'; x.fillText('Altura: '+Math.round(height)+'  Grosor: '+Math.round(thick)+'  🪙 '+coins+'  '+Math.floor(dist)+' m', 12, 24);
- document.getElementById('gameStatus').textContent='Altura: '+Math.round(height)+' · Grosor: '+Math.round(thick)+' · Monedas: '+coins;
-}
-function step(ts){
- if(!running) return; let dt=Math.min(32, ts-last||16); last=ts; dist+=dt*0.045; spawnT+=dt;
- px += (targetX-px)*0.18;
- if(spawnT>750){spawnT=0; let r=Math.random();
-   if(r<0.55){ // pair of gates
-     let leftGood=Math.random()<0.7;
-     objs.push({type:'gate',z:1,x:200,good:leftGood,label:leftGood?'Taller':'Shorter',val:leftGood?'+100':'-25'});
-     objs.push({type:'gate',z:1,x:440,good:!leftGood,label:!leftGood?'Taller':'Shorter',val:!leftGood?'+100':'-25'});
-   } else if(r<0.7){ objs.push({type:'gate',z:1,x:200,good:true,label:'Thicker',val:'+50'}); objs.push({type:'gate',z:1,x:440,good:false,label:'Thinner',val:'-25'});
-   } else if(r<0.85){ objs.push({type:'coin',z:1,x:200+Math.random()*240});
-   } else { objs.push({type:'enemy',z:1,x:200+Math.random()*240}); }
- }
- objs.forEach(o=>{o.z-=dt*0.00045;});
- objs=objs.filter(o=>{
-   if(o.z<=0.02){
-     let cx=320+(o.x-320)*0.25*1.6; // approx near position
-     if(Math.abs(px-o.x)<70){
-       if(o.type==='gate'){ if(o.label==='Taller') height+=100; if(o.label==='Shorter') height=Math.max(40,height-25); if(o.label==='Thicker') thick+=50; if(o.label==='Thinner') thick=Math.max(40,thick-25); }
-       if(o.type==='coin') coins+=10;
-       if(o.type==='enemy'){ height=Math.max(40,height-40); thick=Math.max(40,thick-20); }
-     }
-     return false;
-   } return o.z>-0.1;
- });
- if(height<=40){running=false;document.getElementById('gameStatus').textContent='Fin. Te quedaste muy bajo. ¡Inténtalo otra vez!';}
- if(dist>800){running=false;document.getElementById('gameStatus').textContent='¡Victoria! Llegaste a la meta con altura '+Math.round(height)+' y '+coins+' monedas.';}
- draw(); if(running) requestAnimationFrame(step); else draw();
-}
-document.getElementById('startBtn').addEventListener('click',()=>{reset();last=performance.now();requestAnimationFrame(step);});
-function moveTo(clientX){let r=c.getBoundingClientRect(); targetX=Math.max(60,Math.min(580,(clientX-r.left)/r.width*640));}
-c.addEventListener('pointerdown',e=>{moveTo(e.clientX); c.setPointerCapture(e.pointerId);});
-c.addEventListener('pointermove',e=>{if(e.buttons) moveTo(e.clientX);});
-window.addEventListener('keydown',e=>{if(e.key==='ArrowLeft') targetX=Math.max(60,targetX-40); if(e.key==='ArrowRight') targetX=Math.min(580,targetX+40);});
+let data=[];
+function draw(){let c=document.getElementById('chart'),x=c.getContext('2d');x.clearRect(0,0,860,260);x.strokeStyle='#1e293b';for(let i=0;i<5;i++){x.beginPath();x.moveTo(0,40+i*45);x.lineTo(860,40+i*45);x.stroke()}
+if(data.length<2)return;let max=Math.max(...data)*1.2;x.strokeStyle='#4ade80';x.lineWidth=3;x.beginPath();data.forEach(function(v,i){let px=i/(data.length-1)*820+20,py=240-(v/max)*200;i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke();
+x.fillStyle='rgba(74,222,128,.15)';x.lineTo(840,240);x.lineTo(20,240);x.closePath();x.fill();}
+document.getElementById('run').onclick=function(){data=[];let jobs=0,err=0,log=document.getElementById('log');log.textContent='';document.getElementById('status').textContent='Ejecutando…';
+let iv=setInterval(function(){let v=Math.round(40+Math.random()*80);data.push(v);jobs+=v;if(Math.random()<.12)err++;
+document.getElementById('kJobs').textContent=jobs;document.getElementById('kErr').textContent=err;document.getElementById('kOk').textContent=Math.round(100-err/Math.max(1,data.length)*100)+'%';document.getElementById('kTime').textContent=Math.round(180+Math.random()*240)+' ms';
+log.textContent+='['+new Date().toLocaleTimeString()+'] tarea ok · '+v+' registros\n';draw();
+if(data.length>=24){clearInterval(iv);document.getElementById('status').textContent='Simulación completa: '+jobs+' tareas, '+err+' errores.'}},180)};
 draw();
-})();
-</script>
-
-</body>
-</html>
+</script></body></html>
