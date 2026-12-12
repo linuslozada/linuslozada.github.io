@@ -22,6 +22,22 @@ def collect(url: str) -> dict:
         page.goto(url, timeout=30_000)
         return {"title": page.title(), "url": page.url}</pre></section>
 <section><h2>Otros proyectos</h2><div class="grid"><div class="card"><strong>Corre Alto</strong><p>Runner 2.5D táctil en Canvas, 60 fps, con puertas Taller/Thicker y control por arrastre.</p></div><div class="card"><strong>Servidor Termux</strong><p>Proyectos web locales en Android con Node.js, PM2 y túneles seguros.</p></div><div class="card"><strong>Scripts de sistema</strong><p>Automatización en PowerShell para configurar y mantener Windows.</p></div></div></section>
+
+<section><h2>Pipeline de datos, etapa por etapa</h2><div class="grid" id="stages">
+<div class="card"><strong>1 · Captura</strong><p>Playwright y peticiones programadas.</p><p class="stage" data-s="0">En espera</p></div>
+<div class="card"><strong>2 · Validación</strong><p>Tipos, rangos y campos obligatorios.</p><p class="stage" data-s="1">En espera</p></div>
+<div class="card"><strong>3 · Deduplicación</strong><p>Hash de contenido y clave natural.</p><p class="stage" data-s="2">En espera</p></div>
+<div class="card"><strong>4 · Almacén</strong><p>SQLite local y exportación CSV/JSON.</p><p class="stage" data-s="3">En espera</p></div>
+<div class="card"><strong>5 · Panel</strong><p>Métricas y alertas en el navegador.</p><p class="stage" data-s="4">En espera</p></div></div></section>
+<section><h2>Historial de ejecuciones</h2><p><button id="csv" type="button">Exportar CSV</button> <button id="filterErr" type="button">Solo errores</button> <button id="filterAll" type="button">Ver todo</button></p>
+<div style="overflow:auto"><table id="jobs" style="width:100%;border-collapse:collapse;font-size:.9rem"><thead><tr><th align="left">ID</th><th align="left">Fuente</th><th align="left">Registros</th><th align="left">Duración</th><th align="left">Estado</th></tr></thead><tbody></tbody></table></div></section>
+<section><h2>Diseño de API</h2><pre>GET    /api/jobs?status=error&amp;limit=50
+POST   /api/jobs            { "source": "portal", "url": "https://…" }
+GET    /api/jobs/:id        → detalle y registro de ejecución
+GET    /api/metrics         → tareas, éxito, tiempo medio, errores
+POST   /api/jobs/:id/retry  → reintento con espera exponencial</pre>
+<p>Reglas: idempotencia por hash de contenido, reintentos con espera exponencial y jitter, y registro estructurado en JSON para poder auditar cada ejecución.</p></section>
+<section><h2>Decisiones técnicas y hoja de ruta</h2><ul><li>Sin frameworks en el panel: Canvas y DOM nativo, carga instantánea y cero dependencias.</li><li>Automatización aislada por tarea, para que un fallo no tumbe el resto del pipeline.</li><li>Próximo: cola persistente, alertas por correo y comparador de ejecuciones.</li></ul></section>
 <section><h2>Stack</h2><p>Python · JavaScript · Node.js · Playwright · HTML · CSS · Git · GitHub Pages · Termux · PowerShell</p></section>
 </main><footer>© Linus Lozada — Proyecto personal, no comercial. Código de esta página en <a href="https://github.com/linuslozada/linuslozada.github.io">GitHub</a>.</footer>
 <script>
@@ -35,4 +51,14 @@ document.getElementById('kJobs').textContent=jobs;document.getElementById('kErr'
 log.textContent+='['+new Date().toLocaleTimeString()+'] tarea ok · '+v+' registros\n';draw();
 if(data.length>=24){clearInterval(iv);document.getElementById('status').textContent='Simulación completa: '+jobs+' tareas, '+err+' errores.'}},180)};
 draw();
+
+let jobRows=[];
+function addJob(v,err){let row={id:'job-'+Math.random().toString(36).slice(2,8),source:['portal','api','csv','web'][Math.floor(Math.random()*4)],records:v,ms:Math.round(180+Math.random()*600),status:err?'error':'ok'};jobRows.unshift(row);renderJobs('all');
+document.querySelectorAll('.stage').forEach(function(el,i){el.textContent=i<4?'Completado':'Actualizado';el.style.color='#4ade80'});}
+function renderJobs(f){let tb=document.querySelector('#jobs tbody');tb.innerHTML='';jobRows.filter(r=>f==='all'||r.status===f).slice(0,12).forEach(function(r){let tr=document.createElement('tr');tr.innerHTML='<td>'+r.id+'</td><td>'+r.source+'</td><td>'+r.records+'</td><td>'+r.ms+' ms</td><td style="color:'+(r.status==='ok'?'#4ade80':'#f87171')+'">'+r.status+'</td>';tb.appendChild(tr)});}
+document.getElementById('csv').onclick=function(){let csv='id,source,records,ms,status\n'+jobRows.map(r=>[r.id,r.source,r.records,r.ms,r.status].join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='atlas-jobs.csv';a.click()};
+document.getElementById('filterErr').onclick=()=>renderJobs('error');document.getElementById('filterAll').onclick=()=>renderJobs('all');
+// hook into simulation: observe log changes
+new MutationObserver(function(){let lines=document.getElementById('log').textContent.trim().split('\n').filter(Boolean);let last=lines[lines.length-1]||'';let m=last.match(/(\d+) registros/);if(m)addJob(parseInt(m[1],10),Math.random()<.08)}).observe(document.getElementById('log'),{childList:true,characterData:true,subtree:true});
+
 </script></body></html>
